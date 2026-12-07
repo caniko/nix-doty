@@ -1,10 +1,13 @@
 # User and system housekeeping
 
+<a id="migration-for-administrators"></a>
+
 Doty defaults to **user mode**, even with `--config`. Default policy:
 `$XDG_CONFIG_HOME/doty/targets.json` (normally `~/.config/doty/targets.json`).
-Use `--mode system` for any command that reads `/etc/doty/targets.json`,
-including `doctor`, [`reclaim`](reclaim.md) and scratch commands. Older documents
-without `mode` require system mode; mode mismatches fail without fallback.
+Use `--mode system` for `doctor`, [`reclaim`](reclaim.md), or other commands
+when consuming `/etc/doty/targets.json`. Caller-local scratch commands remain
+in user mode. Older documents without `mode` require system mode; mode
+mismatches fail without fallback.
 
 ```sh
 doty status

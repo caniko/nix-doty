@@ -68,8 +68,9 @@ Use global `--chaosbox-work`, `--chaosbox-scope`, `--chaosbox-host`, `--chaosbox
 checkout. The facade needs `scratch query` and `scratch link`.
 
 Preview checks allocation identity and reports the planned link without writing.
-Apply records or reuses an identical `preservation` link to the closeout with
-SHA-256, candidate, branch and handoff in its description, then reads it back.
+Apply reuses an identical `preservation` link found in the initial query;
+otherwise it writes the link (with SHA-256, candidate, branch and handoff in
+its description) and verifies it by reading it back.
 A missing/replaced allocation, failed write or mismatched readback blocks removal.
 
 The Chaosbox assertion neither releases the allocation nor satisfies pending

@@ -109,8 +109,9 @@ doty --mode system purge PLAN_ID --apply
 
 Regenerable caches, Cargo outputs and retired models use the same contained,
 journaled executor but purge in the authorized invocation. Doty rechecks descendant
-metadata before rename and before purge. Changes or disappearance before rename
-skip the candidate and discard any unapplied journal without failing the run.
+metadata before rename and before purge. Changes or disappearance detected by
+the retention recheck skip the candidate and discard any unapplied journal
+without failing the run; later quarantine errors still propagate.
 A failed post-quarantine recheck fails the run and preserves quarantine and its
 recovery journal. `--force` never bypasses rechecks.
 
@@ -139,13 +140,15 @@ orphaned; staging/unverified snapshots stay partial. Missing/inaccessible roots
 and entries show blockers; independent siblings continue.
 
 `managed-models/prune-retired` removes only whole snapshots with `--apply --force`,
-a verified receipt, elapsed RFC3339 retirement/retention dates, descendant age
-and process inspection. Shared-directory GGUF files stay report-only. An
-exclusive persistent-inode lock spans fresh inventory, quarantine and purge.
-Once locked, Doty checks receipt/tree identity against preview. Infernix publishers
+a configured `lockPath`, a verified receipt, elapsed RFC3339 retirement/retention
+dates, descendant age and process inspection. Shared-directory GGUF files stay
+report-only. An exclusive persistent-inode lock spans fresh inventory, quarantine
+and purge. Apply compares two inventories taken under lock in the same
+invocation; it does not consume or verify a previous preview. Infernix publishers
 lock exclusively; serving children lock shared across exec.
-Never unlink anchors: `<modelDir>.doty-lock` by default, `<modelsDir>.doty-lock`
-for GGUF.
+Never unlink lock anchors (by producer convention `<modelDir>.doty-lock`, or
+`<modelsDir>.doty-lock` for GGUF; Doty requires an explicit `lockPath` rather
+than falling back to a default name).
 
 Gate on `lib.managedModels` and the producer's `lib.modelLocks` API.
 Receipt discovery alone never authorizes removal.

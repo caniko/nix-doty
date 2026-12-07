@@ -58,11 +58,11 @@ availability after each. It stops when:
 
 1. The free-space goal is reached.
 2. GC completes below its requested byte limit (no further unreachable paths).
-3. The total logical-byte budget or runtime budget is exhausted.
-4. A command fails or Nix's byte summary is unavailable.
+3. The shared budget for reported logical bytes or the runtime budget is exhausted.
+4. A command fails or Nix's byte summary is unavailable (a missing byte summary stops only the current Nix action, reports unknown yield without debiting the shared budget, and allows later targets to run).
 
-Defaults: 20 minutes, 32 GiB logical GC bytes shared across selected Nix
-targets, and 4 GiB requested per pass. Nix's
+Defaults: 20 minutes, 32 GiB shared budget for reported logical GC bytes across
+selected Nix targets, and 4 GiB requested per pass. Nix's
 [`--max-freed`](https://nix.dev/manual/nix/2.34/command-ref/nix-store/gc)
 stops after *at least* the requested logical bytes unless it runs out of garbage.
 The last deletion may exceed the pass or total budget. Logical bytes don't
@@ -77,10 +77,12 @@ unmeasured yield. [Nix provenance inspection](nix-provenance.md) doesn't authori
 
 Subprocess progress goes to stderr, leaving JSON stdout machine-readable. Capture
 is capped at 32 KiB per subprocess stream and 64 KiB per Nix action across successful
-commands; error notes include failure tails. Adapters that parse stdout fail if
-its capture limit is exceeded.
+commands; error notes include failure tails. Adapters that require complete
+stdout reject truncation, whereas Nix GC looks for its byte summary in retained
+stdout or stderr tails.
 
-Subprocesses share one deadline, including store optimisation. Doty checks it
+Subprocess-based cleanup actions share one execution deadline (including store
+optimisation); planning is outside it. Doty checks it
 between filesystem-local actions; in-process work finishes its current action.
 SIGINT/SIGTERM or timeout cancels the subprocess group, giving it up to three
 seconds before killing remaining children. Doty samples final availability and
